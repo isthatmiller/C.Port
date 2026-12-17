@@ -16,6 +16,12 @@ import {
   generateExecutiveBriefMarkdown,
   parsePortfolioParams
 } from './portfolioLogic';
+import {
+  getTourProgressPct,
+  nextTourStep,
+  prevTourStep,
+  WALKTHROUGH_STEPS
+} from './tourLogic';
 
 test('filterAndOrderProjects pins C.ARCH in data track and all track', () => {
   const allOrdered = filterAndOrderProjects(PROJECTS, 'all', '');
@@ -152,4 +158,21 @@ test('buildGroundedProblemScope and buildScopeMailtoUrl structure 3-part brief w
   assert.ok(decodeURIComponent(mailto).includes('1) Core Hypothesis:'));
   assert.ok(decodeURIComponent(mailto).includes('2) First Diagnostic Metric:'));
   assert.ok(decodeURIComponent(mailto).includes('3) Matching Proof-of-Work:'));
+});
+
+test('WALKTHROUGH_STEPS and tour navigation helpers progress cleanly across 4 steps', () => {
+  assert.equal(WALKTHROUGH_STEPS.length, 4);
+  assert.deepEqual(
+    WALKTHROUGH_STEPS.map((s) => s.targetId),
+    ['top', 'selected-work', 'micro-lab', 'smart-insights']
+  );
+  assert.equal(WALKTHROUGH_STEPS[2].requiredMicroLabTab, 'excel');
+
+  assert.equal(nextTourStep(0), 1);
+  assert.equal(nextTourStep(2), 3);
+  assert.equal(nextTourStep(3), null);
+  assert.equal(prevTourStep(0), 0);
+  assert.equal(prevTourStep(3), 2);
+  assert.equal(getTourProgressPct(0), 25);
+  assert.equal(getTourProgressPct(3), 100);
 });

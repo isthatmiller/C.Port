@@ -8,6 +8,7 @@ interface HeroSectionProps {
   onExplorePortfolio: () => void;
   onCopyBrief: () => void;
   briefCopied: boolean;
+  isTourHighlighted?: boolean;
 }
 
 const HERO_IMAGE = '/assets/aistudio/MT_KENYA_d43121cf.jpg';
@@ -18,12 +19,17 @@ export function HeroSection({
   onResetTargetOrg,
   onExplorePortfolio,
   onCopyBrief,
-  briefCopied
+  briefCopied,
+  isTourHighlighted = false
 }: HeroSectionProps) {
   return (
     <section
       id="top"
-      className="relative min-h-[80vh] w-full flex items-center justify-center overflow-hidden pt-24 pb-20 px-4 sm:px-6"
+      className={`scroll-mt-16 relative min-h-[80vh] w-full flex items-center justify-center overflow-hidden pt-24 pb-20 px-4 sm:px-6 transition-all duration-300 ${
+        isTourHighlighted
+          ? 'ring-2 ring-inset ring-[#047857]/75 dark:ring-[#10B981]/75'
+          : ''
+      }`}
     >
       {/* Full-Bleed Theme-Reactive Mount Kenya Photo */}
       <img

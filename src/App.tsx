@@ -6,14 +6,17 @@ import { MicroLabSection } from './components/MicroLabSection';
 import { Navbar } from './components/Navbar';
 import { ProjectDossierModal } from './components/ProjectDossierModal';
 import { SmartInsightsSection } from './components/SmartInsightsSection';
+import { TourWalkthroughCard } from './components/TourWalkthroughCard';
 import { WorkSection } from './components/WorkSection';
 import { CREDENTIALS, PROJECTS } from './data/portfolioData';
 import { Project, TrackCategory } from './types/portfolio';
+import { MicroLabTab } from './utils/microLabLogic';
 import {
   filterAndOrderProjects,
   generateExecutiveBriefMarkdown,
   parsePortfolioParams
 } from './utils/portfolioLogic';
+import { nextTourStep, prevTourStep, WALKTHROUGH_STEPS } from './utils/tourLogic';
 
 type ThemeMode = 'dark' | 'light';
 
@@ -33,12 +36,38 @@ export default function App() {
     return PROJECTS.find((p) => p.id === initialParams.projectId) || null;
   });
   const [briefCopied, setBriefCopied] = useState(false);
+  const [tourStep, setTourStep] = useState<number | null>(null);
+  const [microLabTab, setMicroLabTab] = useState<MicroLabTab>('sql');
 
   const isDark = theme === 'dark';
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
+
+  useEffect(() => {
+    if (tourStep === null) return;
+    const step = WALKTHROUGH_STEPS[tourStep];
+    if (!step) return;
+
+    if (step.requiredMicroLabTab) {
+      setMicroLabTab(step.requiredMicroLabTab);
+    }
+
+    const el = document.getElementById(step.targetId);
+    if (el) {
+      el.scrollIntoView({
+        behavior: 'smooth',
+        block: step.targetId === 'top' || step.targetId === 'selected-work' ? 'start' : 'center'
+      });
+    }
+  }, [tourStep]);
+
+  const handleStartTour = () => {
+    setSelectedProject(null);
+    setSearchQuery('');
+    setTourStep(0);
+  };
 
   const filteredProjects = useMemo(
     () => filterAndOrderProjects(PROJECTS, 'all', searchQuery),
@@ -97,6 +126,8 @@ export default function App() {
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         searchQuery={searchQuery}
         onSearchChange={handleSearchChange}
+        onStartTour={handleStartTour}
+        isTourActive={tourStep !== null}
       />
 
       <main>
@@ -107,6 +138,7 @@ export default function App() {
           onExplorePortfolio={handleExplorePortfolio}
           onCopyBrief={handleCopyBrief}
           briefCopied={briefCopied}
+          isTourHighlighted={tourStep === 0}
         />
 
         <WorkSection
@@ -114,15 +146,22 @@ export default function App() {
           searchQuery={searchQuery}
           onClearSearch={() => setSearchQuery('')}
           onSelectProject={setSelectedProject}
+          isTourHighlighted={tourStep === 1}
         />
 
-        <MicroLabSection />
+        <MicroLabSection
+          activeTab={microLabTab}
+          onTabChange={setMicroLabTab}
+          isTourHighlighted={tourStep === 2}
+          highlightExcelControls={tourStep === 2}
+        />
 
         <SmartInsightsSection
           projects={PROJECTS}
           onSelectProject={setSelectedProject}
           defaultOrg={initialParams.org}
           defaultDiscipline={initialParams.track}
+          isTourHighlighted={tourStep === 3}
         />
 
         <CredentialsSection credentials={CREDENTIALS} />
@@ -133,6 +172,13 @@ export default function App() {
       <ProjectDossierModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
+      />
+
+      <TourWalkthroughCard
+        currentStepIndex={tourStep}
+        onNext={() => setTourStep((prev) => (prev === null ? null : nextTourStep(prev)))}
+        onBack={() => setTourStep((prev) => (prev === null ? null : prevTourStep(prev)))}
+        onClose={() => setTourStep(null)}
       />
     </div>
   );

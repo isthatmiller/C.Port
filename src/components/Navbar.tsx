@@ -1,14 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Moon, Search, Sun, X } from 'lucide-react';
+import { Compass, Moon, Search, Sun, X } from 'lucide-react';
 
 interface NavbarProps {
   isDark: boolean;
   onToggleTheme: () => void;
   searchQuery: string;
   onSearchChange: (value: string) => void;
+  onStartTour: () => void;
+  isTourActive: boolean;
 }
 
-export function Navbar({ isDark, onToggleTheme, searchQuery, onSearchChange }: NavbarProps) {
+export function Navbar({
+  isDark,
+  onToggleTheme,
+  searchQuery,
+  onSearchChange,
+  onStartTour,
+  isTourActive
+}: NavbarProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const desktopInputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
@@ -31,13 +40,13 @@ export function Navbar({ isDark, onToggleTheme, searchQuery, onSearchChange }: N
 
   return (
     <header className="fixed top-0 inset-x-0 z-40 border-b backdrop-blur-xl bg-[#FAF8F5]/85 dark:bg-[#0e0e0e]/85 border-[#ded9d0] dark:border-[#262626] transition-colors duration-300">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-8">
         {/* Left: Brand Wordmark + Clean Single-Line Links */}
         <div className="flex items-center gap-8 min-w-0">
           <a
             href="#top"
             style={{ fontFamily: 'var(--font-serif)' }}
-            className="text-xl font-bold tracking-tight text-[#141313] dark:text-[#e5e2e1] whitespace-nowrap shrink-0"
+            className="text-base sm:text-xl font-bold tracking-tight text-[#141313] dark:text-[#e5e2e1] whitespace-nowrap shrink-0"
           >
             Cecil Miller.
           </a>
@@ -64,8 +73,8 @@ export function Navbar({ isDark, onToggleTheme, searchQuery, onSearchChange }: N
           </nav>
         </div>
 
-        {/* Right: Expandable Search + Sun/Moon Toggle + Get in Touch */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Right: Expandable Search + Sun/Moon Toggle + Start Tour + Get in Touch */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* Desktop / Tablet inline search */}
           {isExpanded ? (
             <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white dark:bg-[#121212] transition-all">
@@ -77,7 +86,7 @@ export function Navbar({ isDark, onToggleTheme, searchQuery, onSearchChange }: N
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Filter systems..."
                 aria-label="Filter portfolio systems"
-                className="w-44 bg-transparent text-xs text-[#141313] dark:text-[#e5e2e1] placeholder:text-[#78746e] dark:placeholder:text-[#848788] focus:outline-none"
+                className="w-40 lg:w-44 bg-transparent text-xs text-[#141313] dark:text-[#e5e2e1] placeholder:text-[#78746e] dark:placeholder:text-[#848788] focus:outline-none"
               />
               <button
                 type="button"
@@ -95,7 +104,7 @@ export function Navbar({ isDark, onToggleTheme, searchQuery, onSearchChange }: N
             type="button"
             onClick={() => (isExpanded ? handleCloseSearch() : setSearchOpen(true))}
             aria-label={isExpanded ? 'Close search' : 'Search portfolio systems'}
-            className={`${isExpanded ? 'sm:hidden' : ''} p-2 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white/70 dark:bg-[#121212]/80 text-[#141313] dark:text-[#e5e2e1] hover:border-[#141313]/40 dark:hover:border-[#e5e2e1]/40 transition-colors`}
+            className={`${isExpanded ? 'sm:hidden' : ''} p-1.5 sm:p-2 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white/70 dark:bg-[#121212]/80 text-[#141313] dark:text-[#e5e2e1] hover:border-[#141313]/40 dark:hover:border-[#e5e2e1]/40 transition-colors`}
           >
             {isExpanded ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
           </button>
@@ -104,14 +113,28 @@ export function Navbar({ isDark, onToggleTheme, searchQuery, onSearchChange }: N
             type="button"
             onClick={onToggleTheme}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="p-2 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white/70 dark:bg-[#121212]/80 text-[#141313] dark:text-[#e5e2e1] hover:border-[#141313]/40 dark:hover:border-[#e5e2e1]/40 transition-colors"
+            className="p-1.5 sm:p-2 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white/70 dark:bg-[#121212]/80 text-[#141313] dark:text-[#e5e2e1] hover:border-[#141313]/40 dark:hover:border-[#e5e2e1]/40 transition-colors"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
+          <button
+            type="button"
+            onClick={onStartTour}
+            aria-pressed={isTourActive}
+            className={`inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              isTourActive
+                ? 'border-[#047857] dark:border-[#10B981] bg-[#047857]/10 dark:bg-[#10B981]/15 text-[#047857] dark:text-[#10B981]'
+                : 'border-[#ded9d0] dark:border-[#262626] bg-white/70 dark:bg-[#121212]/80 text-[#141313] dark:text-[#e5e2e1] hover:border-[#141313]/40 dark:hover:border-[#e5e2e1]/40'
+            }`}
+          >
+            <Compass className="hidden sm:inline w-3.5 h-3.5 shrink-0" />
+            <span>Start Tour</span>
+          </button>
+
           <a
             href="mailto:cecilmillerotieno@gmail.com"
-            className="px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e] hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+            className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e] hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
           >
             Get in Touch
           </a>

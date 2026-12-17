@@ -7,13 +7,15 @@ interface WorkSectionProps {
   searchQuery: string;
   onClearSearch: () => void;
   onSelectProject: (project: Project) => void;
+  isTourHighlighted?: boolean;
 }
 
 export function WorkSection({
   projects,
   searchQuery,
   onClearSearch,
-  onSelectProject
+  onSelectProject,
+  isTourHighlighted = false
 }: WorkSectionProps) {
   const isSearching = searchQuery.trim().length > 0;
 
@@ -26,7 +28,14 @@ export function WorkSection({
   const kuResearch = findById('ku-research');
 
   return (
-    <section id="selected-work" className="max-w-6xl mx-auto px-4 sm:px-6 py-20 space-y-10">
+    <section
+      id="selected-work"
+      className={`scroll-mt-20 max-w-6xl mx-auto px-4 sm:px-6 py-20 space-y-10 transition-all duration-300 ${
+        isTourHighlighted
+          ? 'rounded-2xl ring-2 ring-[#047857]/60 dark:ring-[#10B981]/60 ring-offset-4 ring-offset-[#FAF8F5] dark:ring-offset-[#0e0e0e]'
+          : ''
+      }`}
+    >
       {/* Section Header with Short Horizontal Rule */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-3">

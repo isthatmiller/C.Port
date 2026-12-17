@@ -29,8 +29,26 @@ const EXCEL_BUTTONS: { id: ExcelFormulaId; label: string }[] = [
   { id: 'if', label: 'IF' }
 ];
 
-export function MicroLabSection() {
-  const [activeTab, setActiveTab] = useState<MicroLabTab>('sql');
+interface MicroLabSectionProps {
+  activeTab?: MicroLabTab;
+  onTabChange?: (tab: MicroLabTab) => void;
+  isTourHighlighted?: boolean;
+  highlightExcelControls?: boolean;
+}
+
+export function MicroLabSection({
+  activeTab: controlledTab,
+  onTabChange,
+  isTourHighlighted = false,
+  highlightExcelControls = false
+}: MicroLabSectionProps) {
+  const [internalTab, setInternalTab] = useState<MicroLabTab>('sql');
+  const activeTab = controlledTab ?? internalTab;
+  const setActiveTab = (tab: MicroLabTab) => {
+    setInternalTab(tab);
+    onTabChange?.(tab);
+  };
+
   const [sqlStep, setSqlStep] = useState<SqlStepId>('all');
   const [excelFormula, setExcelFormula] = useState<ExcelFormulaId>('xlookup');
   const [expandedBranches, setExpandedBranches] = useState<Record<string, boolean>>({
@@ -63,7 +81,11 @@ export function MicroLabSection() {
   return (
     <section
       id="micro-lab"
-      className="max-w-6xl mx-auto px-4 sm:px-6 py-20 space-y-10 border-t border-[#ded9d0] dark:border-[#262626]"
+      className={`scroll-mt-20 max-w-6xl mx-auto px-4 sm:px-6 py-20 space-y-10 border-t border-[#ded9d0] dark:border-[#262626] transition-all duration-300 ${
+        isTourHighlighted
+          ? 'rounded-2xl ring-2 ring-[#047857]/60 dark:ring-[#10B981]/60 ring-offset-4 ring-offset-[#FAF8F5] dark:ring-offset-[#0e0e0e]'
+          : ''
+      }`}
     >
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -247,7 +269,13 @@ export function MicroLabSection() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div
+                className={`flex items-center gap-2 transition-all duration-300 ${
+                  highlightExcelControls
+                    ? 'rounded-xl p-1.5 ring-2 ring-[#047857] dark:ring-[#10B981] bg-[#047857]/5 dark:bg-[#10B981]/10'
+                    : ''
+                }`}
+              >
                 {EXCEL_BUTTONS.map((btn) => {
                   const isActive = excelFormula === btn.id;
                   return (

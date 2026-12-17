@@ -13,6 +13,7 @@ interface SmartInsightsSectionProps {
   onSelectProject: (project: Project) => void;
   defaultOrg?: string;
   defaultDiscipline?: TrackCategory;
+  isTourHighlighted?: boolean;
 }
 
 type DisciplineOption = 'all' | 'data' | 'research' | 'strategy';
@@ -59,7 +60,8 @@ export function SmartInsightsSection({
   projects,
   onSelectProject,
   defaultOrg = '',
-  defaultDiscipline = 'all'
+  defaultDiscipline = 'all',
+  isTourHighlighted = false
 }: SmartInsightsSectionProps) {
   const [organization, setOrganization] = useState(defaultOrg);
   const [discipline, setDiscipline] = useState<DisciplineOption>(defaultDiscipline);
@@ -160,7 +162,11 @@ export function SmartInsightsSection({
   return (
     <section
       id="smart-insights"
-      className="w-full border-y border-[#ded9d0] dark:border-[#262626] bg-[#f2eee7] dark:bg-[#0A0A0A] transition-colors duration-300"
+      className={`scroll-mt-20 w-full border-y border-[#ded9d0] dark:border-[#262626] bg-[#f2eee7] dark:bg-[#0A0A0A] transition-all duration-300 ${
+        isTourHighlighted
+          ? 'ring-2 ring-inset ring-[#047857]/55 dark:ring-[#10B981]/55'
+          : ''
+      }`}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
         {/* Left (60% -> 7 cols): Subtle Faded Background + 2-Minute Problem Scoper Card */}
@@ -176,7 +182,13 @@ export function SmartInsightsSection({
             className="absolute inset-0 bg-gradient-to-br from-[#f2eee7]/90 via-[#f2eee7]/80 to-[#f2eee7]/95 dark:from-[#0A0A0A]/90 dark:via-[#0A0A0A]/75 dark:to-[#0A0A0A]/92 pointer-events-none"
           />
 
-          <div className="relative z-10 w-full rounded-xl border border-[#ded9d0] dark:border-[#262626] bg-white/90 dark:bg-[#121212]/90 backdrop-blur-xl p-6 sm:p-7 space-y-5 shadow-sm">
+          <div
+            className={`relative z-10 w-full rounded-xl border border-[#ded9d0] dark:border-[#262626] bg-white/90 dark:bg-[#121212]/90 backdrop-blur-xl p-6 sm:p-7 space-y-5 shadow-sm transition-all duration-300 ${
+              isTourHighlighted
+                ? 'ring-2 ring-[#047857] dark:ring-[#10B981]'
+                : ''
+            }`}
+          >
             <div className="flex items-center justify-between gap-4 border-b border-[#ded9d0] dark:border-[#262626] pb-4">
               <h3
                 style={{ fontFamily: 'var(--font-serif)' }}
@@ -281,7 +293,11 @@ export function SmartInsightsSection({
                 <button
                   type="button"
                   onClick={handleCopyPitchUrl}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#ded9d0] dark:border-[#262626] text-xs font-medium text-[#141313] dark:text-[#e5e2e1] hover:border-[#141313]/40 dark:hover:border-[#e5e2e1]/40 transition-colors whitespace-nowrap"
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium text-[#141313] dark:text-[#e5e2e1] transition-all whitespace-nowrap ${
+                    isTourHighlighted
+                      ? 'border-[#047857] dark:border-[#10B981] ring-2 ring-[#047857]/60 dark:ring-[#10B981]/60 bg-[#047857]/5 dark:bg-[#10B981]/10'
+                      : 'border-[#ded9d0] dark:border-[#262626] hover:border-[#141313]/40 dark:hover:border-[#e5e2e1]/40'
+                  }`}
                 >
                   {copiedPitchUrl ? (
                     <Check className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981]" />
