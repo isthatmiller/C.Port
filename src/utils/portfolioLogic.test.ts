@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CREDENTIALS, PROJECTS } from '../data/portfolioData';
 import {
+  buildFocusPitchUrl,
   buildTailoredPitchUrl,
   filterAndOrderProjects,
   generateExecutiveBriefMarkdown,
@@ -59,6 +60,15 @@ test('parsePortfolioParams and buildTailoredPitchUrl round-trip safely', () => {
   assert.equal(parsed.role, 'People Analytics Associate');
   assert.equal(parsed.org, 'Deloitte');
   assert.equal(parsed.autostart, false);
+
+  const focusUrl = buildFocusPitchUrl('https://cecil.example', '/', {
+    focus: 'research',
+    org: 'McKinsey'
+  });
+  assert.equal(focusUrl, 'https://cecil.example/?focus=research&org=McKinsey');
+  const focusParsed = parsePortfolioParams(new URL(focusUrl).search);
+  assert.equal(focusParsed.track, 'research');
+  assert.equal(focusParsed.org, 'McKinsey');
 
   const invalidTrackParsed = parsePortfolioParams('?track=invalid&autostart=1');
   assert.equal(invalidTrackParsed.track, 'all');

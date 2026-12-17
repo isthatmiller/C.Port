@@ -15,8 +15,8 @@ export const PROJECTS: Project[] = [
     year: '2026',
     featured: true,
     visualKind: 'photo',
-    imageUrl: '/src/assets/images/carch_analytics_system_1797454274344.jpg',
-    imageAlt: 'Architectural glass and brushed aluminum grid representing structured analytical modeling',
+    imageUrl: '/assets/aistudio/expressway_983cb932.jpg',
+    imageAlt: 'Nairobi Expressway and Westlands GTC skyline at twilight',
     metrics: [
       { label: 'Core Engine', value: 'SQL / BigQuery + Python' },
       { label: 'Output', value: 'C-Suite Briefs & .XLSX' },
@@ -265,6 +265,13 @@ export const CREDENTIALS: Credential[] = [
     title: 'Featured Guest Speaker — The Comrade Clubhouse Podcast',
     org: 'iHUB Nairobi',
     year: '2026'
+  },
+  {
+    id: 'cred-chess-nationals',
+    type: 'Competition',
+    title: 'Chess National Championships — Certificate of Participation',
+    org: 'National Championship Competitor',
+    year: 'Verified'
   }
 ];
 
@@ -272,7 +279,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     stepNumber: '01',
     title: '01. Hybrid Positioning',
-    body: 'CecilMiller bridges a B.A. in Counseling Psychology (Kenyatta University) with quantitative analytics (SQL, BigQuery, Excel) and full-stack AI prototyping.'
+    body: 'Cecil Miller bridges a B.A. in Counseling Psychology (Kenyatta University) with quantitative analytics (SQL, BigQuery, Excel) and full-stack AI prototyping.'
   },
   {
     stepNumber: '02',

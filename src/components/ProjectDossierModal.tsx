@@ -1,177 +1,212 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, Sparkles, X } from 'lucide-react';
+import { ChevronRight, ExternalLink, GitBranch, Layers, Terminal, X } from 'lucide-react';
 import { Project } from '../types/portfolio';
 
 interface ProjectDossierModalProps {
   project: Project | null;
   onClose: () => void;
-  onAskAboutProject: (project: Project) => void;
 }
 
-export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({
-  project,
-  onClose,
-  onAskAboutProject
-}) => {
-  const [expandedBranches, setExpandedBranches] = useState<Record<string, boolean>>({});
+type DrawerTab = 'brief' | 'mece' | 'stack';
+
+export function ProjectDossierModal({ project, onClose }: ProjectDossierModalProps) {
+  const [activeTab, setActiveTab] = useState<DrawerTab>('brief');
+
+  useEffect(() => {
+    setActiveTab('brief');
+  }, [project?.id]);
 
   useEffect(() => {
     if (!project) return;
-    const initialState: Record<string, boolean> = {};
-    project.meceTree.forEach((node) => {
-      initialState[node.branch] = true;
-    });
-    setExpandedBranches(initialState);
-  }, [project]);
-
-  useEffect(() => {
-    if (!project) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
   }, [project, onClose]);
 
   if (!project) return null;
 
-  const toggleBranch = (branch: string) => {
-    setExpandedBranches((prev) => ({ ...prev, [branch]: !prev[branch] }));
-  };
-
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
-      role="presentation"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dossier-title"
+      className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="dossier-modal-title"
+        className="w-full max-w-xl h-full overflow-y-auto border-l border-[#ded9d0] dark:border-[#262626] bg-[#FAF8F5] dark:bg-[#121212] text-[#141313] dark:text-[#e5e2e1] p-6 sm:p-8 flex flex-col justify-between gap-8 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-2xl"
       >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-zinc-200 pb-5">
-          <div>
-            <p className="text-xs font-medium text-zinc-500">
-              <span className="text-[#1D4ED8] font-semibold">{project.categoryLabel}</span>
-              <span className="mx-2 text-zinc-300" aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">{project.year}</span>
-              <span className="mx-2 text-zinc-300" aria-hidden="true">·</span>
-              <span>Case Study Dossier</span>
-            </p>
-            <h2
-              id="dossier-modal-title"
-              className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111315]"
-            >
-              {project.title}
-            </h2>
-            <p className="mt-1 text-sm text-zinc-600">{project.subtitle}</p>
-          </div>
-
-          <button
-            type="button"
-            aria-label={`Close ${project.title} dossier`}
-            onClick={onClose}
-            className="rounded-lg border border-zinc-200 p-2 text-zinc-600 hover:bg-zinc-100 hover:text-[#111315] cursor-pointer shrink-0"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Metrics Strip */}
-        <dl className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-zinc-200 pb-6">
-          {project.metrics.map((metric) => (
-            <div key={metric.label} className="rounded-xl bg-[#FAFAF9] px-4 py-3 border border-zinc-200/70">
-              <dt className="text-xs font-medium text-zinc-500">{metric.label}</dt>
-              <dd className="mt-1 font-mono text-sm font-medium text-[#111315] tabular-nums">
-                {metric.value}
-              </dd>
+        <div className="space-y-6">
+          {/* Header */}
+          <div className="flex items-start justify-between gap-4 border-b border-[#ded9d0] dark:border-[#262626] pb-5">
+            <div className="space-y-1.5">
+              <div className="text-xs font-mono text-[#047857] dark:text-[#10B981]">
+                {project.categoryLabel} · {project.year}
+              </div>
+              <h3
+                id="dossier-title"
+                style={{ fontFamily: 'var(--font-serif)' }}
+                className="text-2xl sm:text-3xl font-semibold leading-tight"
+              >
+                {project.title}
+              </h3>
+              <p className="text-sm text-[#55524e] dark:text-[#c4c7c8]">
+                {project.subtitle}
+              </p>
             </div>
-          ))}
-        </dl>
 
-        {/* Problem / Intervention / Impact */}
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 border-b border-zinc-200 pb-6">
-          <div>
-            <h3 className="font-mono text-xs font-medium text-zinc-500">01. Problem</h3>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-700">{project.problem}</p>
-          </div>
-          <div>
-            <h3 className="font-mono text-xs font-medium text-zinc-500">02. Intervention</h3>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-700">{project.intervention}</p>
-          </div>
-          <div>
-            <h3 className="font-mono text-xs font-medium text-zinc-500">03. Impact</h3>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-700">{project.impact}</p>
-          </div>
-        </div>
-
-        {/* Interactive MECE Issue Tree */}
-        <div className="mt-6">
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-base font-bold text-[#111315]">
-              MECE Issue Tree & Architecture
-            </h3>
-            <span className="text-xs text-zinc-500">Click branches to expand or collapse</span>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close project dossier"
+              className="p-2 rounded-lg border border-[#ded9d0] dark:border-[#262626] hover:border-[#141313]/40 dark:hover:border-[#e5e2e1]/40 transition-colors shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
-          <div className="mt-3 space-y-2.5">
-            {project.meceTree.map((node) => {
-              const isOpen = expandedBranches[node.branch] ?? true;
-              return (
-                <div key={node.branch} className="rounded-xl border border-zinc-200 bg-[#FAFAF9]">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => toggleBranch(node.branch)}
-                    className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-[#111315] hover:bg-zinc-100/70 rounded-xl cursor-pointer"
+          {/* 3 Interactive Tabs */}
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-[#f2eee7] dark:bg-[#0e0e0e] text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setActiveTab('brief')}
+              className={`py-2 px-2 rounded-md flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                activeTab === 'brief'
+                  ? 'bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e]'
+                  : 'text-[#55524e] dark:text-[#c4c7c8] hover:text-[#141313] dark:hover:text-[#e5e2e1]'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>01. Brief</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('mece')}
+              className={`py-2 px-2 rounded-md flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                activeTab === 'mece'
+                  ? 'bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e]'
+                  : 'text-[#55524e] dark:text-[#c4c7c8] hover:text-[#141313] dark:hover:text-[#e5e2e1]'
+              }`}
+            >
+              <GitBranch className="w-3.5 h-3.5" />
+              <span>02. MECE Tree</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('stack')}
+              className={`py-2 px-2 rounded-md flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                activeTab === 'stack'
+                  ? 'bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e]'
+                  : 'text-[#55524e] dark:text-[#c4c7c8] hover:text-[#141313] dark:hover:text-[#e5e2e1]'
+              }`}
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              <span>03. Stack</span>
+            </button>
+          </div>
+
+          {/* Tab 1: Brief (Bottleneck / Intervention / Impact) */}
+          {activeTab === 'brief' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-2">
+                {project.metrics.map((m) => (
+                  <div
+                    key={m.label}
+                    className="rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white dark:bg-[#0e0e0e] p-3 space-y-1"
                   >
-                    <span>{node.branch}</span>
-                    {isOpen ? (
-                      <ChevronDown className="h-4 w-4 text-zinc-500 shrink-0" aria-hidden="true" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4 text-zinc-500 shrink-0" aria-hidden="true" />
-                    )}
-                  </button>
+                    <div className="text-[11px] text-[#55524e] dark:text-[#c4c7c8]">{m.label}</div>
+                    <div className="text-xs font-semibold tabular-nums">{m.value}</div>
+                  </div>
+                ))}
+              </div>
 
-                  {isOpen && (
-                    <ul className="border-t border-zinc-200/80 px-4 py-3 space-y-1.5 text-sm text-zinc-700">
-                      {node.items.map((item) => (
-                        <li key={item} className="flex items-baseline gap-2.5">
-                          <span className="font-mono text-xs text-[#2563EB]" aria-hidden="true">→</span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+              <div className="rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white dark:bg-[#0e0e0e] p-4 space-y-1.5">
+                <div className="text-xs font-mono text-[#55524e] dark:text-[#c4c7c8]">
+                  01 · The Bottleneck
                 </div>
-              );
-            })}
-          </div>
+                <p className="text-sm leading-relaxed">{project.problem}</p>
+              </div>
+
+              <div className="rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white dark:bg-[#0e0e0e] p-4 space-y-1.5">
+                <div className="text-xs font-mono text-[#047857] dark:text-[#10B981]">
+                  02 · System Intervention
+                </div>
+                <p className="text-sm leading-relaxed">{project.intervention}</p>
+              </div>
+
+              <div className="rounded-lg border border-[#047857]/30 dark:border-[#10B981]/30 bg-[#047857]/5 dark:bg-[#10B981]/10 p-4 space-y-1.5">
+                <div className="text-xs font-mono font-semibold text-[#047857] dark:text-[#10B981]">
+                  03 · Outcome &amp; Leverage
+                </div>
+                <p className="text-sm leading-relaxed font-medium">{project.impact}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Tab 2: MECE Tree */}
+          {activeTab === 'mece' && (
+            <div className="space-y-4">
+              <p className="text-xs text-[#55524e] dark:text-[#c4c7c8]">
+                Mutually Exclusive, Collectively Exhaustive (MECE) issue breakdown:
+              </p>
+              {project.meceTree.map((node, i) => (
+                <div
+                  key={i}
+                  className="rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white dark:bg-[#0e0e0e] p-4 space-y-2.5"
+                >
+                  <div className="text-xs font-semibold text-[#047857] dark:text-[#10B981]">
+                    {node.branch}
+                  </div>
+                  <ul className="space-y-1.5 pl-3 border-l border-[#ded9d0] dark:border-[#262626]">
+                    {node.items.map((leaf, j) => (
+                      <li key={j} className="text-sm flex items-center gap-2 text-[#2c2a29] dark:text-[#c4c7c8]">
+                        <ChevronRight className="w-3.5 h-3.5 text-[#047857] dark:text-[#10B981] shrink-0" />
+                        <span>{leaf}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Tab 3: Stack */}
+          {activeTab === 'stack' && (
+            <div className="space-y-3">
+              <div className="text-xs text-[#55524e] dark:text-[#c4c7c8]">
+                Tools, frameworks, and execution architecture:
+              </div>
+              <div className="divide-y divide-[#ded9d0] dark:divide-[#262626] border-y border-[#ded9d0] dark:border-[#262626]">
+                {project.stack.map((tech, idx) => (
+                  <div key={tech} className="py-3 flex items-center justify-between text-sm">
+                    <span className="font-medium">{tech}</span>
+                    <span className="text-xs font-mono text-[#55524e] dark:text-[#c4c7c8] tabular-nums">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Footer Stack + Ask AI */}
-        <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-zinc-200 pt-5">
-          <div className="text-xs text-zinc-600">
-            <span className="font-semibold text-[#111315]">Methods & Stack: </span>
-            <span>{project.stack.join(' · ')}</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onAskAboutProject(project)}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#111315] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] whitespace-nowrap shrink-0 cursor-pointer"
+        {/* Footer */}
+        <div className="pt-5 border-t border-[#ded9d0] dark:border-[#262626] flex items-center justify-between text-xs">
+          <span className="text-[#55524e] dark:text-[#c4c7c8]">Cecil Miller Otieno</span>
+          <a
+            href={`mailto:cecilmiller10@gmail.com?subject=${encodeURIComponent(`Walkthrough Request: ${project.title}`)}`}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e] hover:opacity-90 transition-opacity"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Interrogate via AI</span>
-          </button>
+            <span>Request Walkthrough</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
       </div>
     </div>
   );
-};
+}

@@ -56,7 +56,7 @@ export function filterAndOrderProjects(
 
 export function parsePortfolioParams(search: string): TailoredViewParams {
   const params = new URLSearchParams(search);
-  const rawTrack = params.get('track');
+  const rawTrack = params.get('track') || params.get('focus');
   const track: TrackCategory = isValidTrack(rawTrack) ? rawTrack : 'all';
   const role = (params.get('role') || '').trim().slice(0, 80);
   const org = (params.get('org') || '').trim().slice(0, 80);
@@ -88,6 +88,24 @@ export function buildTailoredPitchUrl(
   return `${origin}${normalizedPath}${queryString ? `?${queryString}` : ''}`;
 }
 
+export function buildFocusPitchUrl(
+  origin: string,
+  pathname: string,
+  options: { focus: TrackCategory; org?: string }
+): string {
+  const params = new URLSearchParams();
+  if (options.focus && options.focus !== 'all') {
+    params.set('focus', options.focus);
+  }
+  const cleanOrg = (options.org || '').trim();
+  if (cleanOrg) {
+    params.set('org', cleanOrg);
+  }
+  const queryString = params.toString();
+  const normalizedPath = pathname || '/';
+  return `${origin}${normalizedPath}${queryString ? `?${queryString}` : ''}`;
+}
+
 export function generateExecutiveBriefMarkdown(
   projects: Project[],
   credentials: Credential[],
@@ -99,7 +117,7 @@ export function generateExecutiveBriefMarkdown(
   const orderedProjects = filterAndOrderProjects(projects, activeTrack, '');
 
   const lines: string[] = [
-    '# CecilMiller — Executive Consulting & Analytics Brief',
+    '# Cecil Miller — Executive Consulting & Analytics Brief',
     '',
     `**View:** ${trackInfo.badge}`,
     ...(customRole ? [`**Target Role:** ${customRole}${customOrg ? ` (${customOrg})` : ''}`] : []),

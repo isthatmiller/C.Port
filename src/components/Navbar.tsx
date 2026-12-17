@@ -1,95 +1,148 @@
-import React, { useState } from 'react';
-import { Command, Menu, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Moon, Search, Sun, X } from 'lucide-react';
 
 interface NavbarProps {
-  onOpenCommandPalette: () => void;
+  isDark: boolean;
+  onToggleTheme: () => void;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+export function Navbar({ isDark, onToggleTheme, searchQuery, onSearchChange }: NavbarProps) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const desktopInputRef = useRef<HTMLInputElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    if (window.innerWidth < 640) {
+      mobileInputRef.current?.focus();
+    } else {
+      desktopInputRef.current?.focus();
+    }
+  }, [searchOpen]);
+
+  const handleCloseSearch = () => {
+    onSearchChange('');
+    setSearchOpen(false);
+  };
+
+  const isExpanded = searchOpen || Boolean(searchQuery);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200/90 bg-[#FAFAF9]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-6 py-3.5">
-        {/* Zone 1: Single text element wordmark */}
-        <a
-          href="#top"
-          className="font-display text-lg font-bold tracking-tight text-[#111315] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] rounded-sm"
-        >
-          CecilMiller
-        </a>
+    <header className="fixed top-0 inset-x-0 z-40 border-b backdrop-blur-xl bg-[#FAF8F5]/85 dark:bg-[#0e0e0e]/85 border-[#ded9d0] dark:border-[#262626] transition-colors duration-300">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-8">
+        {/* Left: Brand Wordmark + Clean Single-Line Links */}
+        <div className="flex items-center gap-8 min-w-0">
+          <a
+            href="#top"
+            style={{ fontFamily: 'var(--font-serif)' }}
+            className="text-xl font-bold tracking-tight text-[#141313] dark:text-[#e5e2e1] whitespace-nowrap shrink-0"
+          >
+            Cecil Miller.
+          </a>
 
-        {/* Zone 2: 4 concise single-line nav links */}
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600">
-          <a
-            href="#work"
-            className="hover:text-[#111315] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Work
-          </a>
-          <a
-            href="#methodology"
-            className="hover:text-[#111315] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Methodology
-          </a>
-          <a
-            href="#credentials"
-            className="hover:text-[#111315] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Credentials
-          </a>
-          <a
-            href="#contact"
-            className="hover:text-[#111315] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Contact
-          </a>
-        </nav>
+          <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-6 text-sm font-medium text-[#55524e] dark:text-[#c4c7c8]">
+            <a
+              href="#selected-work"
+              className="hover:text-[#141313] dark:hover:text-[#e5e2e1] transition-colors whitespace-nowrap shrink-0"
+            >
+              Selected Work
+            </a>
+            <a
+              href="#smart-insights"
+              className="hover:text-[#141313] dark:hover:text-[#e5e2e1] transition-colors whitespace-nowrap shrink-0"
+            >
+              Smart Insights
+            </a>
+            <a
+              href="#credentials"
+              className="hover:text-[#141313] dark:hover:text-[#e5e2e1] transition-colors whitespace-nowrap shrink-0"
+            >
+              Credentials
+            </a>
+          </nav>
+        </div>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right: Expandable Search + Sun/Moon Toggle + Get in Touch */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Desktop / Tablet inline search */}
+          {isExpanded ? (
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white dark:bg-[#121212] transition-all">
+              <Search className="w-3.5 h-3.5 text-[#55524e] dark:text-[#c4c7c8] shrink-0" aria-hidden="true" />
+              <input
+                ref={desktopInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Filter systems..."
+                aria-label="Filter portfolio systems"
+                className="w-44 bg-transparent text-xs text-[#141313] dark:text-[#e5e2e1] placeholder:text-[#78746e] dark:placeholder:text-[#848788] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={handleCloseSearch}
+                aria-label="Clear and close search"
+                className="p-0.5 rounded hover:bg-[#FAF8F5] dark:hover:bg-[#1d1d1d] text-[#55524e] dark:text-[#c4c7c8]"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : null}
+
+          {/* Mobile search button (or desktop collapsed button) */}
           <button
             type="button"
-            onClick={onOpenCommandPalette}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#111315] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={() => (isExpanded ? handleCloseSearch() : setSearchOpen(true))}
+            aria-label={isExpanded ? 'Close search' : 'Search portfolio systems'}
+            className={`${isExpanded ? 'sm:hidden' : ''} p-2 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white/70 dark:bg-[#121212]/80 text-[#141313] dark:text-[#e5e2e1] hover:border-[#141313]/40 dark:hover:border-[#e5e2e1]/40 transition-colors`}
           >
-            <Command className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Ask Portfolio</span>
-            <kbd className="hidden sm:inline font-mono text-[11px] text-zinc-300">⌘K</kbd>
+            {isExpanded ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
           </button>
 
           <button
             type="button"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex md:hidden items-center justify-center rounded-lg border border-zinc-200 bg-white p-2 text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+            onClick={onToggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="p-2 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white/70 dark:bg-[#121212]/80 text-[#141313] dark:text-[#e5e2e1] hover:border-[#141313]/40 dark:hover:border-[#e5e2e1]/40 transition-colors"
           >
-            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
+
+          <a
+            href="mailto:cecilmiller10@gmail.com"
+            className="px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e] hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+          >
+            Get in Touch
+          </a>
         </div>
       </div>
 
-      {mobileMenuOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className="md:hidden border-t border-zinc-200 bg-white px-6 py-3 flex items-center justify-between gap-4 text-sm font-medium text-zinc-700"
-        >
-          <a href="#work" onClick={() => setMobileMenuOpen(false)} className="py-1.5 whitespace-nowrap">
-            Work
-          </a>
-          <a href="#methodology" onClick={() => setMobileMenuOpen(false)} className="py-1.5 whitespace-nowrap">
-            Methodology
-          </a>
-          <a href="#credentials" onClick={() => setMobileMenuOpen(false)} className="py-1.5 whitespace-nowrap">
-            Credentials
-          </a>
-          <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="py-1.5 whitespace-nowrap">
-            Contact
-          </a>
-        </nav>
+      {/* Mobile Search Strip below header */}
+      {isExpanded && (
+        <div className="sm:hidden border-t border-[#ded9d0] dark:border-[#262626] bg-[#FAF8F5]/95 dark:bg-[#0e0e0e]/95 px-4 py-2.5">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-white dark:bg-[#121212]">
+            <Search className="w-3.5 h-3.5 text-[#55524e] dark:text-[#c4c7c8] shrink-0" aria-hidden="true" />
+            <input
+              ref={mobileInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Filter systems by stack, track, or title..."
+              aria-label="Filter portfolio systems on mobile"
+              className="w-full bg-transparent text-xs text-[#141313] dark:text-[#e5e2e1] placeholder:text-[#78746e] dark:placeholder:text-[#848788] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleCloseSearch}
+              aria-label="Clear mobile search"
+              className="p-0.5 rounded text-[#55524e] dark:text-[#c4c7c8]"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
       )}
     </header>
   );
-};
+}

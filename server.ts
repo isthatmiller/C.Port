@@ -58,7 +58,7 @@ function buildPortfolioContext(): string {
   ).join('\n');
 
   return [
-    'CANDIDATE PROFILE: CecilMiller (Cecil Raini, cecilraini@gmail.com)',
+    'CANDIDATE PROFILE: Cecil Miller (Cecil Raini, cecilraini@gmail.com)',
     'Education: B.A. Counseling Psychology (4th Year, 2nd Class Upper), Kenyatta University.',
     'Core Thesis: Bridging behavioral psychology, quantitative data analytics (SQL, BigQuery, Python, Excel), and consulting strategy (MECE, Pyramid Principle, Prosci ADKAR, McKinsey 7S).',
     '',
@@ -89,7 +89,7 @@ async function startServer() {
     const activeTrack = isValidTrack(rawTrack) ? rawTrack : 'all';
 
     if (!question || question.length < 3) {
-      res.status(400).json({ error: 'Please enter a specific question about CecilMiller’s work or background.' });
+      res.status(400).json({ error: 'Please enter a specific question about Cecil Miller’s work or background.' });
       return;
     }
     if (question.length > 600) {
@@ -111,7 +111,7 @@ async function startServer() {
         model: 'gemini-3.5-flash-lite',
         store: false,
         system_instruction: [
-          'You are an executive portfolio briefing assistant representing CecilMiller.',
+          'You are an executive portfolio briefing assistant representing Cecil Miller.',
           'Answer strictly using the verified portfolio dossier provided below. Never invent metrics, employers, degrees, or projects.',
           'Keep answers crisp, authoritative, and consulting-grade (2-4 concise sentences or tight bullets).',
           `Active viewer track context: ${TRACK_CONFIG[activeTrack].badge}.`,
@@ -191,7 +191,7 @@ async function startServer() {
         model: 'gemini-3.5-flash-lite',
         store: false,
         system_instruction: [
-          'You draft concise, high-signal executive fit summaries for CecilMiller based strictly on verified portfolio facts.',
+          'You draft concise, high-signal executive fit summaries for Cecil Miller based strictly on verified portfolio facts.',
           'Never exaggerate or invent unverified experience.',
           '',
           PORTFOLIO_CONTEXT
@@ -205,7 +205,7 @@ async function startServer() {
             properties: {
               executiveSummary: {
                 type: 'string',
-                description: 'Two-sentence executive positioning statement connecting CecilMiller to the target role.'
+                description: 'Two-sentence executive positioning statement connecting Cecil Miller to the target role.'
               },
               whyFitPoints: {
                 type: 'array',

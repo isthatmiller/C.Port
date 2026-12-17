@@ -1,157 +1,104 @@
-import React, { useState } from 'react';
-import { ArrowDownRight, Compass, Download, RotateCcw } from 'lucide-react';
-import { HERO_VISUAL } from '../data/portfolioData';
-import { TrackConfigItem } from '../types/portfolio';
+import React from 'react';
+import { ArrowDown, Check, Copy } from 'lucide-react';
 
 interface HeroSectionProps {
-  trackConfig: TrackConfigItem;
-  tailoredRole: string;
-  tailoredOrg: string;
-  onResetTailoredView: () => void;
-  onStartTour: () => void;
-  onDownloadBrief: () => void;
+  isDark: boolean;
+  targetOrg: string;
+  onResetTargetOrg: () => void;
+  onExplorePortfolio: () => void;
+  onCopyBrief: () => void;
+  briefCopied: boolean;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({
-  trackConfig,
-  tailoredRole,
-  tailoredOrg,
-  onResetTailoredView,
-  onStartTour,
-  onDownloadBrief
-}) => {
-  const [heroImageError, setHeroImageError] = useState(false);
+const HERO_IMAGE = '/assets/aistudio/MT_KENYA_d43121cf.jpg';
 
+export function HeroSection({
+  isDark,
+  targetOrg,
+  onResetTargetOrg,
+  onExplorePortfolio,
+  onCopyBrief,
+  briefCopied
+}: HeroSectionProps) {
   return (
-    <section id="top" className="mx-auto max-w-[1200px] px-6 pt-10 pb-12 lg:pt-14 lg:pb-16">
-      {tailoredRole && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2563EB]/25 bg-[#2563EB]/[0.04] px-4 py-2.5 text-sm text-[#111315]">
-          <div>
-            <span className="font-semibold text-[#1D4ED8]">Tailored Executive View</span>
-            <span className="mx-2 text-zinc-400" aria-hidden="true">·</span>
-            <span>
-              Prepared for <strong>{tailoredRole}</strong>
-              {tailoredOrg ? ` at ${tailoredOrg}` : ''}
-            </span>
+    <section
+      id="top"
+      className="relative min-h-[80vh] w-full flex items-center justify-center overflow-hidden pt-24 pb-20 px-4 sm:px-6"
+    >
+      {/* Full-Bleed Theme-Reactive Mount Kenya Photo */}
+      <img
+        src={HERO_IMAGE}
+        alt="Mount Kenya peaks rising above acacia savannah and highland plains"
+        referrerPolicy="no-referrer"
+        className={`absolute inset-0 w-full h-full object-cover object-[50%_35%] pointer-events-none select-none transition-all duration-500 ${
+          isDark
+            ? 'opacity-100 grayscale-0 brightness-75'
+            : 'opacity-100 grayscale contrast-100 brightness-95'
+        }`}
+      />
+
+      {/* Contrast Scrim & Smooth Bottom Page Fade */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none transition-opacity duration-500"
+        style={{
+          background: isDark
+            ? 'linear-gradient(180deg, rgba(14,14,14,0.58) 0%, rgba(14,14,14,0.68) 62%, #0e0e0e 100%)'
+            : 'linear-gradient(180deg, rgba(250,248,245,0.68) 0%, rgba(250,248,245,0.78) 62%, #FAF8F5 100%)'
+        }}
+      />
+
+      {/* Centered Editorial Monograph Content */}
+      <div className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center gap-6">
+        {targetOrg && (
+          <div className="flex items-center gap-3 text-xs font-mono text-[#047857] dark:text-[#10B981]">
+            <span>Prepared for {targetOrg}</span>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={onResetTargetOrg}
+              className="underline hover:opacity-80"
+            >
+              Reset
+            </button>
           </div>
+        )}
+
+        <p className="text-xs font-mono tracking-[0.2em] uppercase text-[#4B4844] dark:text-[#c4c7c8]">
+          NAIROBI, KENYA // BEHAVIORAL SYSTEMS ARCHITECT
+        </p>
+
+        <h1
+          style={{ fontFamily: 'var(--font-serif)' }}
+          className="text-4xl sm:text-6xl lg:text-[64px] font-semibold leading-[1.08] tracking-tight text-[#141313] dark:text-[#e5e2e1] text-balance"
+        >
+          Expand Your Horizon
+        </h1>
+
+        <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-[#2c2a29] dark:text-[#c4c7c8]">
+          Cecil Miller Otieno — 4th-year B.A. Counseling Psychology at Kenyatta University, combining people analytics, consulting frameworks, and AI tool-building.
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
           <button
             type="button"
-            onClick={onResetTailoredView}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-[#111315] whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={onExplorePortfolio}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e] hover:opacity-90 transition-opacity whitespace-nowrap"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Reset View</span>
+            <span>Explore Portfolio</span>
+            <ArrowDown className="w-4 h-4" />
           </button>
-        </div>
-      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-        {/* Left column: Typographic hierarchy */}
-        <div className="lg:col-span-7 flex flex-col justify-between gap-8">
-          <div className="space-y-5">
-            <p className="text-xs font-medium tracking-wide text-zinc-500">
-              <span>Kenyatta University</span>
-              <span className="mx-2 text-zinc-300" aria-hidden="true">·</span>
-              <span>Nairobi</span>
-              <span className="mx-2 text-zinc-300" aria-hidden="true">·</span>
-              <span className="text-[#1D4ED8] font-semibold">{trackConfig.badge}</span>
-            </p>
-
-            <h1 className="font-display text-balance text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[1.06] tracking-tight text-[#111315]">
-              {trackConfig.headline}
-            </h1>
-
-            <p className="max-w-2xl text-[16px] leading-[1.65] text-zinc-600">
-              {trackConfig.subheadline}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <a
-              href="#work"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] whitespace-nowrap shrink-0"
-            >
-              <span>Explore Selected Work</span>
-              <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-
-            <button
-              type="button"
-              onClick={onStartTour}
-              className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-[#111315] transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Compass className="h-4 w-4 text-zinc-600" aria-hidden="true" />
-              <span>Guided Tour</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onDownloadBrief}
-              className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:text-[#111315] hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>Download Brief</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Right column: Full-height matched editorial photograph */}
-        <div className="lg:col-span-5">
-          <div className="relative h-72 sm:h-80 lg:h-full min-h-[300px] w-full overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100">
-            {!heroImageError ? (
-              <img
-                src={HERO_VISUAL.imageUrl}
-                alt={HERO_VISUAL.imageAlt}
-                referrerPolicy="no-referrer"
-                onError={() => setHeroImageError(true)}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-zinc-100 via-zinc-50 to-zinc-200 p-6">
-                <span className="font-mono text-xs text-zinc-500">Portfolio Monograph</span>
-                <p className="font-display text-xl font-semibold text-zinc-800">
-                  Psychology · Data Systems · Strategy
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Full-width 4-column proof strip below the split */}
-      <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 border-t border-zinc-200 pt-7">
-        <div>
-          <p className="font-mono text-xs text-zinc-500 tabular-nums">01 · Academic Foundation</p>
-          <p className="mt-1 font-display text-base font-semibold text-[#111315]">
-            B.A. Counseling Psychology
-          </p>
-          <p className="mt-0.5 text-xs text-zinc-600">Kenyatta University · 2nd Class Upper (4th Yr)</p>
-        </div>
-
-        <div>
-          <p className="font-mono text-xs text-zinc-500 tabular-nums">02 · Quantitative Simulation</p>
-          <p className="mt-1 font-display text-base font-semibold text-[#111315]">
-            Deloitte Data Analytics
-          </p>
-          <p className="mt-0.5 text-xs text-zinc-600">Data Modeling & Executive Insights</p>
-        </div>
-
-        <div>
-          <p className="font-mono text-xs text-zinc-500 tabular-nums">03 · Venture Leadership</p>
-          <p className="mt-1 font-display text-base font-semibold text-[#111315]">
-            Ashoka × World Studios
-          </p>
-          <p className="mt-0.5 text-xs text-zinc-600">Head of Operations · Make What Matters</p>
-        </div>
-
-        <div>
-          <p className="font-mono text-xs text-zinc-500 tabular-nums">04 · Shipped Portfolio</p>
-          <p className="mt-1 font-display text-base font-semibold text-[#111315]">
-            6 Systems & Studies
-          </p>
-          <p className="mt-0.5 text-xs text-zinc-600">SQL, BigQuery, Python & MECE Trees</p>
+          <button
+            type="button"
+            onClick={onCopyBrief}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-medium border border-[#141313]/25 dark:border-[#e5e2e1]/25 bg-[#FAF8F5]/75 dark:bg-[#121212]/75 backdrop-blur-md text-[#141313] dark:text-[#e5e2e1] hover:border-[#141313]/60 dark:hover:border-[#e5e2e1]/60 transition-colors whitespace-nowrap"
+          >
+            {briefCopied ? <Check className="w-4 h-4 text-[#047857] dark:text-[#10B981]" /> : <Copy className="w-4 h-4" />}
+            <span>{briefCopied ? 'Executive Brief Copied' : 'Copy Executive Brief'}</span>
+          </button>
         </div>
       </div>
     </section>
   );
-};
+}

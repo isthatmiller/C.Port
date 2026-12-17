@@ -1,53 +1,44 @@
 import React from 'react';
-import { Download } from 'lucide-react';
-import { CREDENTIALS } from '../data/portfolioData';
+import { Credential } from '../types/portfolio';
 
 interface CredentialsSectionProps {
-  onDownloadBrief: () => void;
+  credentials: Credential[];
 }
 
-export const CredentialsSection: React.FC<CredentialsSectionProps> = ({ onDownloadBrief }) => {
+export function CredentialsSection({ credentials }: CredentialsSectionProps) {
   return (
-    <section id="credentials" className="mx-auto max-w-[1200px] border-t border-zinc-200 px-6 py-14 lg:py-16">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs text-zinc-500">03 · Verified Ledger</p>
-          <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111315]">
-            Research, Certifications & Recognition
-          </h2>
-        </div>
-
-        <button
-          type="button"
-          onClick={onDownloadBrief}
-          className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-[#111315] hover:border-zinc-300 hover:bg-zinc-50 whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+    <section id="credentials" className="max-w-6xl mx-auto px-4 sm:px-6 py-20 space-y-10">
+      <div className="space-y-3">
+        <h2
+          style={{ fontFamily: 'var(--font-serif)' }}
+          className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#141313] dark:text-[#e5e2e1]"
         >
-          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Export Executive Brief (.md)</span>
-        </button>
+          Credentials &amp; Recognition
+        </h2>
+        <div className="w-12 h-px bg-[#141313]/30 dark:bg-[#e5e2e1]/30" />
       </div>
 
-      <div className="mt-8 border-t border-zinc-200">
-        {CREDENTIALS.map((item) => (
+      <div className="border-t border-[#ded9d0] dark:border-[#262626]">
+        {credentials.map((cred) => (
           <div
-            key={item.id}
-            className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 border-b border-zinc-200 py-5 items-baseline"
+            key={cred.id}
+            className="py-5 border-b border-[#ded9d0] dark:border-[#262626] grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-baseline"
           >
-            <div className="md:col-span-2 text-xs font-semibold text-[#1D4ED8]">
-              {item.type}
+            <div className="md:col-span-3 text-xs font-mono text-[#047857] dark:text-[#10B981]">
+              {cred.type}
             </div>
-            <div className="md:col-span-6 font-display text-base font-semibold text-[#111315]">
-              {item.title}
+            <div className="md:col-span-5 text-sm sm:text-base font-medium text-[#141313] dark:text-[#e5e2e1]">
+              {cred.title}
             </div>
-            <div className="md:col-span-3 text-sm text-zinc-600">
-              {item.org}
+            <div className="md:col-span-3 text-xs sm:text-sm text-[#55524e] dark:text-[#c4c7c8]">
+              {cred.org}
             </div>
-            <div className="md:col-span-1 font-mono text-xs text-zinc-500 tabular-nums md:text-right">
-              {item.year}
+            <div className="md:col-span-1 text-xs font-mono text-[#55524e] dark:text-[#c4c7c8] md:text-right tabular-nums">
+              {cred.year}
             </div>
           </div>
         ))}
       </div>
     </section>
   );
-};
+}
