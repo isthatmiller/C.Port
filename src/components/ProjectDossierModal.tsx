@@ -199,7 +199,7 @@ export function ProjectDossierModal({ project, onClose }: ProjectDossierModalPro
         <div className="pt-5 border-t border-[#ded9d0] dark:border-[#262626] flex items-center justify-between text-xs">
           <span className="text-[#55524e] dark:text-[#c4c7c8]">Cecil Miller Otieno</span>
           <a
-            href={`mailto:cecilmiller10@gmail.com?subject=${encodeURIComponent(`Walkthrough Request: ${project.title}`)}`}
+            href={`mailto:cecilmillerotieno@gmail.com?subject=${encodeURIComponent(`Walkthrough Request: ${project.title}`)}`}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e] hover:opacity-90 transition-opacity"
           >
             <span>Request Walkthrough</span>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CredentialsSection } from './components/CredentialsSection';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
+import { MicroLabSection } from './components/MicroLabSection';
 import { Navbar } from './components/Navbar';
 import { ProjectDossierModal } from './components/ProjectDossierModal';
 import { SmartInsightsSection } from './components/SmartInsightsSection';
@@ -114,6 +115,8 @@ export default function App() {
           onClearSearch={() => setSearchQuery('')}
           onSelectProject={setSelectedProject}
         />
+
+        <MicroLabSection />
 
         <SmartInsightsSection
           projects={PROJECTS}

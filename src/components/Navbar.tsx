@@ -110,7 +110,7 @@ export function Navbar({ isDark, onToggleTheme, searchQuery, onSearchChange }: N
           </button>
 
           <a
-            href="mailto:cecilmiller10@gmail.com"
+            href="mailto:cecilmillerotieno@gmail.com"
             className="px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e] hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
           >
             Get in Touch

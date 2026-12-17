@@ -58,7 +58,7 @@ function buildPortfolioContext(): string {
   ).join('\n');
 
   return [
-    'CANDIDATE PROFILE: Cecil Miller (Cecil Raini, cecilraini@gmail.com)',
+    'CANDIDATE PROFILE: Cecil Miller Otieno (cecilmillerotieno@gmail.com | +254 792 095 534 | https://www.linkedin.com/in/cecilmiller-otieno-503574406)',
     'Education: B.A. Counseling Psychology (4th Year, 2nd Class Upper), Kenyatta University.',
     'Core Thesis: Bridging behavioral psychology, quantitative data analytics (SQL, BigQuery, Python, Excel), and consulting strategy (MECE, Pyramid Principle, Prosci ADKAR, McKinsey 7S).',
     '',
@@ -245,6 +245,99 @@ async function startServer() {
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Unexpected error communicating with Gemini API.';
       console.error('[portfolio/pitch] Gemini error:', message);
+      res.status(502).json({ error: message });
+    }
+  });
+
+  app.post('/api/portfolio/scope', async (req, res) => {
+    const organization = typeof req.body?.organization === 'string' ? req.body.organization.trim() : '';
+    const problem = typeof req.body?.problem === 'string' ? req.body.problem.trim() : '';
+    const direction = typeof req.body?.direction === 'string' ? req.body.direction.trim() : 'Synthesize';
+    const rawTrack = typeof req.body?.track === 'string' ? req.body.track : 'all';
+    const activeTrack = isValidTrack(rawTrack) ? rawTrack : 'all';
+
+    if (!organization && !problem) {
+      res.status(400).json({ error: 'Please enter an organization/role or a brief problem statement.' });
+      return;
+    }
+
+    const ai = getGeminiClient();
+    if (!ai) {
+      res.status(503).json({
+        error: 'Gemini API key is not configured.'
+      });
+      return;
+    }
+
+    try {
+      const validIds = PROJECTS.map((p) => p.id);
+      const interaction = await ai.interactions.create({
+        model: 'gemini-3.5-flash-lite',
+        store: false,
+        system_instruction: [
+          'You are Cecil Miller Otieno’s 2-Minute Problem Scoper assistant.',
+          'Generate a structured 3-part Pyramid Principle mini-brief strictly grounded in Cecil Miller’s actual portfolio: C.ARCH, Betterment Shymalla Movement × Make What Matters (BSM), Tradify & Axis OS, Kenyatta University APA Chapter 4 Research, Signal Reach, and Deloitte Data Analytics Job Simulation.',
+          'Never fabricate metrics, credentials, or employers.',
+          `Active focus discipline: ${TRACK_CONFIG[activeTrack].badge}. Requested direction: ${direction}.`,
+          '',
+          PORTFOLIO_CONTEXT
+        ].join('\n'),
+        input: `Organization / Role: "${organization || 'Prospective Consulting Team'}"\nProblem / Hiring Goal: "${problem || 'High-impact consulting and analytics support'}"`,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              coreHypothesis: {
+                type: 'string',
+                description: '1-2 concise sentences stating the governing Pyramid Principle Core Hypothesis.'
+              },
+              firstDiagnosticMetric: {
+                type: 'string',
+                description: 'The exact first metric or segmentation check Cecil would inspect first.'
+              },
+              matchingProofOfWork: {
+                type: 'string',
+                description: '1-2 crisp sentences connecting specific verified deliverables (C.ARCH, BSM, Tradify/Axis, KU APA Research, Deloitte Simulation).'
+              },
+              referencedProjectIds: {
+                type: 'array',
+                items: { type: 'string' },
+                description: `Up to 3 relevant project IDs from: ${validIds.join(', ')}`
+              }
+            },
+            required: ['coreHypothesis', 'firstDiagnosticMetric', 'matchingProofOfWork', 'referencedProjectIds']
+          }
+        }
+      });
+
+      const rawText = interaction.output_text?.trim();
+      if (!rawText) {
+        res.status(502).json({ error: 'Received an empty response from the Gemini model.' });
+        return;
+      }
+
+      const parsed = JSON.parse(rawText) as {
+        coreHypothesis?: string;
+        firstDiagnosticMetric?: string;
+        matchingProofOfWork?: string;
+        referencedProjectIds?: string[];
+      };
+
+      const safeIds = Array.isArray(parsed.referencedProjectIds)
+        ? parsed.referencedProjectIds.filter((id) => validIds.includes(id)).slice(0, 3)
+        : [];
+
+      res.json({
+        coreHypothesis: parsed.coreHypothesis || '',
+        firstDiagnosticMetric: parsed.firstDiagnosticMetric || '',
+        matchingProofOfWork: parsed.matchingProofOfWork || '',
+        referencedProjectIds: safeIds
+      });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unexpected error communicating with Gemini API.';
+      console.error('[portfolio/scope] Gemini error:', message);
       res.status(502).json({ error: message });
     }
   });

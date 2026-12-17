@@ -16,15 +16,21 @@ export function Footer() {
           </span>
         </div>
 
-        <nav aria-label="Footer Links" className="flex items-center gap-6 text-xs font-medium text-[#55524e] dark:text-[#c4c7c8]">
+        <nav aria-label="Footer Links" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#55524e] dark:text-[#c4c7c8]">
           <a
-            href="mailto:cecilmiller10@gmail.com"
+            href="mailto:cecilmillerotieno@gmail.com"
             className="hover:text-[#141313] dark:hover:text-[#e5e2e1] transition-colors"
           >
             Email
           </a>
           <a
-            href="https://linkedin.com"
+            href="tel:+254792095534"
+            className="hover:text-[#141313] dark:hover:text-[#e5e2e1] transition-colors tabular-nums whitespace-nowrap"
+          >
+            0792 095 534 / +254 792 095 534
+          </a>
+          <a
+            href="https://www.linkedin.com/in/cecilmiller-otieno-503574406"
             target="_blank"
             rel="noreferrer"
             className="hover:text-[#141313] dark:hover:text-[#e5e2e1] transition-colors"

@@ -2,7 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CREDENTIALS, PROJECTS } from '../data/portfolioData';
 import {
+  getExcelFormulaSpec,
+  MECE_DROP_OFF_TREE,
+  runWorkforceSqlStep,
+  WORKFORCE_DATASET
+} from './microLabLogic';
+import {
   buildFocusPitchUrl,
+  buildGroundedProblemScope,
+  buildScopeMailtoUrl,
   buildTailoredPitchUrl,
   filterAndOrderProjects,
   generateExecutiveBriefMarkdown,
@@ -75,7 +83,7 @@ test('parsePortfolioParams and buildTailoredPitchUrl round-trip safely', () => {
   assert.equal(invalidTrackParsed.autostart, true);
 });
 
-test('generateExecutiveBriefMarkdown includes track heading, role context, and credentials', () => {
+test('generateExecutiveBriefMarkdown includes updated contact info, track heading, and credentials', () => {
   const markdown = generateExecutiveBriefMarkdown(
     PROJECTS,
     CREDENTIALS,
@@ -84,8 +92,64 @@ test('generateExecutiveBriefMarkdown includes track heading, role context, and c
     'Dalberg'
   );
 
+  assert.match(markdown, /cecilmillerotieno@gmail\.com/);
+  assert.match(markdown, /0792 095 534 \/ \+254 792 095 534/);
+  assert.match(markdown, /cecilmiller-otieno-503574406/);
   assert.match(markdown, /Management Consulting & Operations Track/);
   assert.match(markdown, /Operations Consultant \(Dalberg\)/);
   assert.match(markdown, /Betterment Shymalla Movement/);
   assert.match(markdown, /Deloitte Data Analytics Job Simulation/);
+  assert.match(markdown, /Chess National Championships/);
+});
+
+test('Micro-Lab SQL transformations, Excel formulas, and MECE branches produce valid grounded outputs', () => {
+  assert.equal(WORKFORCE_DATASET.length, 6);
+
+  const allRows = runWorkforceSqlStep('all');
+  assert.equal(allRows.rows.length, 6);
+
+  const filtered = runWorkforceSqlStep('filter');
+  assert.equal(filtered.rows.length, 3);
+  assert.equal(filtered.rows[0].employee, 'K. Kiprop');
+
+  const aggregated = runWorkforceSqlStep('aggregate');
+  assert.equal(aggregated.rows.length, 4);
+  assert.equal(aggregated.rows[0].department, 'Sales');
+  assert.equal(aggregated.rows[0].highRiskCount, 2);
+
+  const insight = runWorkforceSqlStep('insight');
+  assert.equal(insight.rows.length, 2);
+  assert.match(String(insight.rows[0].recommendedAction), /Onboarding/);
+
+  assert.equal(getExcelFormulaSpec('xlookup').resultValue, 'High');
+  assert.equal(getExcelFormulaSpec('sumifs').resultValue, '1.8 yrs');
+  assert.equal(getExcelFormulaSpec('if').resultValue, 'Priority Onboarding');
+
+  assert.equal(MECE_DROP_OFF_TREE.branches.length, 3);
+  for (const branch of MECE_DROP_OFF_TREE.branches) {
+    assert.ok(branch.drivers.length >= 3);
+    assert.ok(branch.kpiLabel.length > 0);
+  }
+});
+
+test('buildGroundedProblemScope and buildScopeMailtoUrl structure 3-part brief with real email', () => {
+  const scope = buildGroundedProblemScope(
+    'Deloitte People Analytics',
+    'High attrition in messy HR spreadsheets',
+    'data',
+    'Evaluate Fit'
+  );
+  assert.ok(scope.coreHypothesis.includes('Deloitte People Analytics'));
+  assert.ok(scope.matchingProofOfWork.includes('C.ARCH'));
+  assert.ok(scope.referencedProjectIds.includes('c-arch'));
+
+  const mailto = buildScopeMailtoUrl(
+    'Deloitte People Analytics',
+    'High attrition in messy HR spreadsheets',
+    scope
+  );
+  assert.ok(mailto.startsWith('mailto:cecilmillerotieno@gmail.com?subject='));
+  assert.ok(decodeURIComponent(mailto).includes('1) Core Hypothesis:'));
+  assert.ok(decodeURIComponent(mailto).includes('2) First Diagnostic Metric:'));
+  assert.ok(decodeURIComponent(mailto).includes('3) Matching Proof-of-Work:'));
 });

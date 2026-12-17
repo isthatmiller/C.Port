@@ -1,7 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Lightbulb, Link2, Loader2 } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Lightbulb, Link2, Loader2, Mail } from 'lucide-react';
 import { Project, TrackCategory } from '../types/portfolio';
-import { buildFocusPitchUrl } from '../utils/portfolioLogic';
+import {
+  buildFocusPitchUrl,
+  buildGroundedProblemScope,
+  buildScopeMailtoUrl,
+  ProblemScopeBrief
+} from '../utils/portfolioLogic';
 
 interface SmartInsightsSectionProps {
   projects: Project[];
@@ -32,7 +37,7 @@ const INSIGHT_STEPS = [
     id: 'validate',
     title: 'Validate at scale',
     summary:
-      'Package a tailored URL (?focus=...&org=...) so partners and recruiters land directly on the matching consulting track and pinned flagship dossier.',
+      'Package a tailored URL (?focus=...&org=...) or email a ready-to-send 3-part Pyramid Principle scope directly to Cecil Miller.',
     detail: 'Supports instant executive brief copying and reproducible case walkthrough requests.'
   }
 ];
@@ -59,9 +64,8 @@ export function SmartInsightsSection({
   const [organization, setOrganization] = useState(defaultOrg);
   const [discipline, setDiscipline] = useState<DisciplineOption>(defaultDiscipline);
   const [direction, setDirection] = useState<ResearchDirection>('Synthesize');
-  const [question, setQuestion] = useState('');
-  const [answer, setAnswer] = useState<string | null>(null);
-  const [referencedIds, setReferencedIds] = useState<string[]>([]);
+  const [problemInput, setProblemInput] = useState('');
+  const [scopeBrief, setScopeBrief] = useState<ProblemScopeBrief | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,6 +80,11 @@ export function SmartInsightsSection({
     });
   }, [discipline, organization]);
 
+  const scopeMailtoHref = useMemo(() => {
+    if (!scopeBrief) return 'mailto:cecilmillerotieno@gmail.com';
+    return buildScopeMailtoUrl(organization, problemInput, scopeBrief);
+  }, [organization, problemInput, scopeBrief]);
+
   const handleCopyPitchUrl = async () => {
     try {
       await navigator.clipboard.writeText(pitchUrl);
@@ -88,11 +97,13 @@ export function SmartInsightsSection({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedQ = question.trim();
-    const orgText = organization.trim() || 'a prospective consulting or analytics team';
-    const effectiveQuestion = trimmedQ
-      ? `[Direction: ${direction}] [Org/Role: ${orgText}] ${trimmedQ}`
-      : `[Direction: ${direction}] [Org/Role: ${orgText}] Summarize Cecil Miller's strongest evidence and fit for ${orgText} in ${DISCIPLINE_OPTIONS.find((d) => d.value === discipline)?.label || 'all disciplines'}.`;
+    const trimmedOrg = organization.trim();
+    const trimmedProblem = problemInput.trim();
+
+    if (!trimmedOrg && !trimmedProblem) {
+      setError('Please enter an organization/role or a brief problem or hiring goal.');
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -101,41 +112,48 @@ export function SmartInsightsSection({
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     try {
-      const res = await fetch('/api/portfolio/ask', {
+      const res = await fetch('/api/portfolio/scope', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          question: effectiveQuestion,
-          track: discipline
+          organization: trimmedOrg,
+          problem: trimmedProblem,
+          track: discipline,
+          direction
         })
       });
-      const data = (await res.json()) as {
-        answer?: string;
-        referencedProjectIds?: string[];
-        error?: string;
-      };
 
-      if (!res.ok) {
-        setError(data.error || 'Unable to generate insight right now.');
+      const data = (await res.json()) as Partial<ProblemScopeBrief> & { error?: string };
+
+      if (
+        res.ok &&
+        data.coreHypothesis &&
+        data.firstDiagnosticMetric &&
+        data.matchingProofOfWork
+      ) {
+        setScopeBrief({
+          coreHypothesis: data.coreHypothesis,
+          firstDiagnosticMetric: data.firstDiagnosticMetric,
+          matchingProofOfWork: data.matchingProofOfWork,
+          referencedProjectIds: Array.isArray(data.referencedProjectIds)
+            ? data.referencedProjectIds
+            : []
+        });
       } else {
-        setAnswer(data.answer || 'No response generated.');
-        setReferencedIds(Array.isArray(data.referencedProjectIds) ? data.referencedProjectIds : []);
-        setActiveStepIdx(1);
+        setScopeBrief(buildGroundedProblemScope(trimmedOrg, trimmedProblem, discipline, direction));
       }
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        setError('Request timed out. Please try again with a shorter question.');
-      } else {
-        setError('Network error while contacting the portfolio insights service.');
-      }
+      setActiveStepIdx(1);
+    } catch {
+      setScopeBrief(buildGroundedProblemScope(trimmedOrg, trimmedProblem, discipline, direction));
+      setActiveStepIdx(1);
     } finally {
       clearTimeout(timeoutId);
       setLoading(false);
     }
   };
 
-  const referencedProjects = referencedIds
+  const referencedProjects = (scopeBrief?.referencedProjectIds || [])
     .map((id) => projects.find((p) => p.id === id))
     .filter((p): p is Project => Boolean(p));
 
@@ -145,7 +163,7 @@ export function SmartInsightsSection({
       className="w-full border-y border-[#ded9d0] dark:border-[#262626] bg-[#f2eee7] dark:bg-[#0A0A0A] transition-colors duration-300"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-        {/* Left (60% -> 7 cols): Subtle Faded Background + Floating Glassmorphic Card */}
+        {/* Left (60% -> 7 cols): Subtle Faded Background + 2-Minute Problem Scoper Card */}
         <div className="lg:col-span-7 relative rounded-2xl border border-[#ded9d0] dark:border-[#262626] overflow-hidden p-5 sm:p-8 flex items-center">
           <img
             src="/assets/aistudio/image_ec413db7.png"
@@ -164,10 +182,10 @@ export function SmartInsightsSection({
                 style={{ fontFamily: 'var(--font-serif)' }}
                 className="text-xl font-semibold text-[#141313] dark:text-[#e5e2e1]"
               >
-                Generate Insight
+                2-Minute Problem Scoper
               </h3>
               <span className="text-xs text-[#55524e] dark:text-[#c4c7c8]">
-                Grounded Dossier Synthesis
+                Pyramid Principle Mini-Brief
               </span>
             </div>
 
@@ -238,14 +256,14 @@ export function SmartInsightsSection({
                   htmlFor="insight-question"
                   className="block text-xs font-medium text-[#55524e] dark:text-[#c4c7c8] mb-1.5"
                 >
-                  Specific Question
+                  Brief Problem or Hiring Goal
                 </label>
                 <textarea
                   id="insight-question"
                   rows={3}
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="Ask about BigQuery/SQL modeling, Kenyatta University APA research, or Betterment Shymalla operations..."
+                  value={problemInput}
+                  onChange={(e) => setProblemInput(e.target.value)}
+                  placeholder="Describe a hiring mandate, fragmented HR dataset, or behavioral retention problem..."
                   className="w-full px-3.5 py-2.5 rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-[#FAF8F5] dark:bg-[#0e0e0e] text-sm text-[#141313] dark:text-[#e5e2e1] placeholder:text-[#86817a] dark:placeholder:text-[#717576] focus:outline-none focus:border-[#047857] dark:focus:border-[#10B981] resize-none"
                 />
               </div>
@@ -257,7 +275,7 @@ export function SmartInsightsSection({
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e] hover:opacity-90 disabled:opacity-50 transition-opacity whitespace-nowrap"
                 >
                   {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{loading ? 'Synthesizing...' : 'Generate Insight'}</span>
+                  <span>{loading ? 'Scoping...' : 'Create Insight'}</span>
                 </button>
 
                 <button
@@ -297,15 +315,41 @@ export function SmartInsightsSection({
               </div>
             )}
 
-            {answer && (
-              <div className="rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-[#FAF8F5] dark:bg-[#0e0e0e] p-4 space-y-3">
-                <p className="text-sm leading-relaxed text-[#141313] dark:text-[#e5e2e1]">
-                  {answer}
-                </p>
+            {scopeBrief && (
+              <div className="rounded-lg border border-[#ded9d0] dark:border-[#262626] bg-[#FAF8F5] dark:bg-[#0e0e0e] p-5 space-y-4">
+                <div className="space-y-3 divide-y divide-[#ded9d0] dark:divide-[#262626]">
+                  <div className="space-y-1">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#047857] dark:text-[#10B981]">
+                      1 · Core Hypothesis
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#141313] dark:text-[#e5e2e1]">
+                      {scopeBrief.coreHypothesis}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 space-y-1">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#047857] dark:text-[#10B981]">
+                      2 · First Diagnostic Metric
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#141313] dark:text-[#e5e2e1]">
+                      {scopeBrief.firstDiagnosticMetric}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 space-y-1">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#047857] dark:text-[#10B981]">
+                      3 · Matching Proof-of-Work
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#141313] dark:text-[#e5e2e1]">
+                      {scopeBrief.matchingProofOfWork}
+                    </p>
+                  </div>
+                </div>
+
                 {referencedProjects.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#ded9d0] dark:border-[#262626]">
+                  <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[#ded9d0] dark:border-[#262626]">
                     <span className="text-xs text-[#55524e] dark:text-[#c4c7c8]">
-                      Referenced Dossiers:
+                      Inspect Dossiers:
                     </span>
                     {referencedProjects.map((proj) => (
                       <button
@@ -320,6 +364,19 @@ export function SmartInsightsSection({
                     ))}
                   </div>
                 )}
+
+                <div className="pt-3 border-t border-[#ded9d0] dark:border-[#262626] flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs text-[#55524e] dark:text-[#c4c7c8]">
+                    Ready to discuss this scope?
+                  </span>
+                  <a
+                    href={scopeMailtoHref}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#141313] dark:bg-[#e5e2e1] text-[#FAF8F5] dark:text-[#0e0e0e] hover:opacity-90 transition-opacity whitespace-nowrap"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Send This Scope to Cecil</span>
+                  </a>
+                </div>
               </div>
             )}
           </div>
